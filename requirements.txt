@@ -1,0 +1,7 @@
+openai==2.8.0
+psutil==7.1.0
+pyinstaller==6.16.0
+PyQt5==5.15.11
+pywin32==311
+uiautomation==2.0.29
+

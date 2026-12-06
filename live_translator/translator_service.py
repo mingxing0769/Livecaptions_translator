@@ -109,9 +109,9 @@ class TranslatorService:
 
     def _translate_complete(
         self,
-        messages: list[dict[str, str]],
-        text: str,
-        current_tokens: int,
+        messages,
+        text,
+        current_tokens,
     ) -> tuple[str, int]:
         messages.append({"role": "user", "content": text})
         try:
@@ -129,9 +129,9 @@ class TranslatorService:
 
     def _translate_live(
         self,
-        messages: list[dict[str, str]],
-        text: str,
-        current_tokens: int,
+        messages,
+        text,
+        current_tokens,
     ) -> tuple[str, int]:
         live_prompt = f"{text.strip()}..." if not text.endswith(".") else text
         messages.append({"role": "user", "content": live_prompt})
@@ -173,7 +173,7 @@ class TranslatorService:
         threshold = self.config.server.model_context_window - self.config.logic.available_tokens
         if total_tokens >= threshold:
             self._put_status("message", message="Token 上下文接近上限，已裁剪对话历史")
-            messages = [messages[0]] + messages[-6:] if len(messages) > 6 else [messages[0]]
+            messages = [messages[0]] + messages[-40:] if len(messages) > 40 else [messages[0]]
         return translator_cache, messages
 
     @staticmethod

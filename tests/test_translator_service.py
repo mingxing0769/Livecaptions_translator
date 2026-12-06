@@ -40,6 +40,14 @@ class TranslatorServiceTests(unittest.TestCase):
         self.assertEqual(tokens, 42)
         self.assertEqual(messages[-1], {"role": "user", "content": "Hello."})
 
+    def test_requests_carry_session_id_for_slot_affinity(self):
+        service = self.make_service()
+        service._translate_complete([{"role": "system", "content": "sys"}], "Hello.", 0)
+        service._translate_live([{"role": "system", "content": "sys"}], "Hello", 0)
+        calls = service.client.completions.calls
+        self.assertEqual(calls[0]["extra_body"], {"session_id": "fanyi-1"})
+        self.assertEqual(calls[1]["extra_body"], {"session_id": "fanyi-1"})
+
     def test_live_translation_removes_temporary_user_message(self):
         service = self.make_service()
         messages = [{"role": "system", "content": "sys"}]

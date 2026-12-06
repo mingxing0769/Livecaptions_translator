@@ -10,6 +10,9 @@ from .config import AppConfig
 if TYPE_CHECKING:
     from .livecaptions import LiveCaptionsSource
 
+# 固定会话标识：让 Basalt 把每次翻译请求粘在同一个槽位，KV 前缀缓存才能持续命中
+SESSION_ID = "fanyi-1"
+
 
 class TranslatorService:
     def __init__(
@@ -118,6 +121,7 @@ class TranslatorService:
             completion = self.client.chat.completions.create(
                 model=self.config.server.model,
                 messages=messages,
+                extra_body={"session_id": SESSION_ID},
                 **self.config.completion_config,
             )
             output = completion.choices[0].message.content or ""
@@ -139,6 +143,7 @@ class TranslatorService:
             completion = self.client.chat.completions.create(
                 model=self.config.server.model,
                 messages=messages,
+                extra_body={"session_id": SESSION_ID},
                 **self.config.live_config,
             )
             output = completion.choices[0].message.content or "..."
@@ -189,8 +194,11 @@ class TranslatorService:
     def _create_client(config: AppConfig):
         from openai import OpenAI
 
+        # api_key 为空会让 OpenAI 库抛异常，异常从 Qt 槽冒出会闪退整个程序；
+        # Basalt 不校验密钥，给占位符即可
+        api_key = config.server.api_key or "no-key"
         return OpenAI(
             base_url=config.server.base_url,
-            api_key=config.server.api_key,
+            api_key=api_key,
             timeout=20,
         )
